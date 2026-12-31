@@ -199,6 +199,7 @@ ${SUITS.map((s) => `<h2 id="${s.id}">ชุด${s.th} (${s.en})</h2>
 const orient = (o, label) => `<h2>${label}</h2>
 <div class="kw" style="justify-content:flex-start">${o.kw.map((k) => `<span>${esc(k)}</span>`).join("")}</div>
 <p>${esc(o.base)}</p>
+${o.adv ? `<p class="advice-line"><strong>คำแนะนำ:</strong> ${esc(o.adv)}</p>` : ""}
 ${CAT.map(([k, l]) => `<h3>${k === "general" ? "ภาพรวมทั่วไป" : l}</h3><p>${esc(o.cat[k])}</p>`).join("\n")}
 <h3>ความหมายตามตำแหน่งในการเปิดไพ่</h3>
 <dl class="pos-list">${POS.filter(([k]) => o.pos[k]).map(([k, l]) => `<dt>${l}</dt><dd>${esc(o.pos[k])}</dd>`).join("")}</dl>`;

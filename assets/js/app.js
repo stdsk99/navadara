@@ -91,16 +91,18 @@
 
   function renderFan(stage) {
     var fan = el("div", "fan");
-    // แสดงไพ่บนโต๊ะไม่เกิน 22 ใบเพื่อให้แตะง่าย (สุ่มมาจากสำรับที่สับแล้ว ทุกใบมีโอกาสเท่ากัน)
-    var shown = state.deck.slice(0, 22);
+    // แผ่ไพ่ครบทั้งสำรับ 78 ใบ เหมือนแผ่ไพ่จริงบนโต๊ะ
+    var shown = state.deck;
     var n = shown.length;
     var small = stage.clientWidth < 600;
-    // มือถือ: กางเป็นพัด 2 แถว ให้ช่องแตะกว้างพอ / คอม: พัดแถวเดียว
-    var rows = small ? 2 : 1;
+    // มือถือ: พัด 3 แถว / คอม: พัด 2 แถว
+    var rows = small ? 3 : 2;
     var perRow = Math.ceil(n / rows);
-    var spreadDeg = small ? 56 : 100;
-    var cardH = small ? 84 : 120;
-    var radius = small ? 240 : 360;
+    var spreadDeg = small ? 56 : 84;
+    var cardH = small ? 74 : 104;
+    var radius = small ? 250 : 380;
+    var rowGap = small ? 92 : 132;
+    stage.style.height = small ? "" : "390px";
     shown.forEach(function (d, i) {
       var b = el("button", "fan-card"); b.type = "button";
       b.style.backgroundImage = "url('" + CFG.back + "')";
@@ -108,7 +110,7 @@
       var row = Math.floor(i / perRow), k = i % perRow;
       var count = Math.min(perRow, n - row * perRow);
       var ang = -spreadDeg / 2 + k * (spreadDeg / (count - 1));
-      b.style.top = (small ? 18 + row * 140 : 40) + "px";
+      b.style.top = (small ? 10 : 22) + row * rowGap + "px";
       b.style.height = cardH + "px"; b.style.width = (cardH / 1.5) + "px"; b.style.marginLeft = (-cardH / 3) + "px";
       b.style.transformOrigin = "50% " + (radius + cardH / 2) + "px";
       b.dataset.ang = ang;
@@ -140,6 +142,7 @@
     await wait(450);
     fan.remove();
     var stage = $("#stage");
+    stage.style.height = "";
     $("#stage-msg").textContent = "";
     var row = el("div", "spread-row n" + need);
     if (need > 3) stage.classList.add("grow");
@@ -220,9 +223,10 @@
 
       var rb = el("div", "read-block");
       var posText = o.pos[pos.type] || o.pos.present;
+      rb.appendChild(el("h3", null, "ภาพรวมของไพ่")); rb.appendChild(el("p", null, o.base));
       rb.appendChild(el("h3", null, multi ? "ในตำแหน่ง" + pos.label : "คำทำนายของวันนี้")); rb.appendChild(el("p", null, posText));
       rb.appendChild(el("h3", null, "ด้าน" + catLabel(state.cat))); rb.appendChild(el("p", null, o.cat[state.cat]));
-      if (!multi) { rb.appendChild(el("h3", null, "ภาพรวมของไพ่")); rb.appendChild(el("p", null, o.base)); }
+      if (o.adv) { rb.appendChild(el("h3", null, "คำแนะนำ")); rb.appendChild(el("p", "advice-line", o.adv)); }
       var more = el("p"); var a = el("a", null, "อ่านความหมายไพ่ " + d.card.name_th + " ทุกด้าน →");
       a.href = CFG.base + "cards/" + d.card.slug + "/"; more.appendChild(a); rb.appendChild(more);
       sec.appendChild(rb);
