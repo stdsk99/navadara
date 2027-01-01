@@ -280,6 +280,29 @@
     13: "ไพ่ราชินีออกซ้ำ ผู้หญิงหรือพลังแห่งความเข้าใจมีบทบาทสำคัญ",
     14: "ไพ่ราชาออกซ้ำ ผู้มีอำนาจหรือการตัดสินใจที่เด็ดขาดมีบทบาทสำคัญ"
   };
+  // โทนของไพ่ที่ใช้ในบทสรุป: ไพ่ที่ไม่อยู่ในรายการ = ตั้งเป็นทางบวก, กลับหัวเป็นสัญญาณให้ระวัง
+  var UP_HEAVY = ["major-15", "major-16", "wands-10", "cups-05", "swords-03", "swords-05", "swords-07", "swords-08", "swords-09", "swords-10", "pentacles-05"];
+  var UP_MIXED = ["major-09", "major-10", "major-12", "major-13", "major-18", "wands-05", "wands-07", "wands-09", "cups-04", "cups-07", "cups-08", "swords-02", "swords-04", "swords-06", "pentacles-04", "pentacles-07"];
+  var REV_EASING = ["major-15", "major-18", "wands-05", "wands-10", "cups-04", "cups-05", "cups-07", "swords-03", "swords-05", "swords-07", "swords-08", "swords-09", "swords-10", "pentacles-05"];
+  function cardTone(p) {
+    if (p.rev) return REV_EASING.indexOf(p.card.id) >= 0 ? "easing" : "caution";
+    if (UP_HEAVY.indexOf(p.card.id) >= 0) return "heavy";
+    return UP_MIXED.indexOf(p.card.id) >= 0 ? "mixed" : "good";
+  }
+  var LAST_TEXT = {
+    good: "แนวโน้มโดยรวมเป็นไปในทางที่ดี ถ้าคุณเดินตามสิ่งที่ไพ่ชี้ทาง",
+    mixed: "แนวโน้มยังเปิดอยู่ ผลจะออกมาทางไหนขึ้นกับการตัดสินใจและจังหวะที่คุณเลือก",
+    heavy: "มีเรื่องหนักที่ต้องรับมือ แต่ไม่ได้แปลว่าไม่มีทางไปต่อ ค่อยๆ ดูแลทีละเรื่องตามคำแนะนำของไพ่ และขอแรงจากคนที่ไว้ใจได้",
+    easing: "เรื่องที่เคยหนักเริ่มคลี่คลาย ให้เวลากับการฟื้นตัว และอย่าเพิ่งเร่งให้ทุกอย่างกลับมาเหมือนเดิมในทันที",
+    caution: "เป็นสัญญาณให้ระวังและปรับแก้ตามคำแนะนำ เพื่อให้ผลลัพธ์ออกมาดีขึ้น"
+  };
+  var LAST_ADVICE_TEXT = {
+    good: "ใช้เป็นแนวทางหลักได้เลย เลือกสิ่งที่ไพ่แนะมาทำสักเรื่องก่อน แล้วค่อยต่อยอด",
+    mixed: "แนะให้ชั่งน้ำหนักและเลือกจังหวะให้ดี ไม่ต้องรีบสรุปในครั้งเดียว",
+    heavy: "แนะให้ยอมรับเรื่องที่หนักอยู่ตามจริง แล้วเริ่มจากส่วนที่ดูแลได้ก่อน ไม่ได้แปลว่าเรื่องจะจบไม่ดี",
+    easing: "แนะให้เดินต่อไปในทางที่เริ่มคลี่คลาย ให้เวลาตัวเอง และไม่ต้องกลับไปแบกเรื่องเดิม",
+    caution: "แนะให้ทบทวนและปรับเรื่องที่ไพ่เตือนก่อน แล้วค่อยขยับต่อ"
+  };
   function renderSummary() {
     var picks = state.picks, n = picks.length, out = [];
     var major = picks.filter(function (p) { return p.card.arcana === "major"; }).length;
@@ -291,15 +314,16 @@
     picks.forEach(function (p) { if (p.card.suit) cnt[p.card.suit] = (cnt[p.card.suit] || 0) + 1; });
     var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
     if (top.length && cnt[top[0]] >= 2 && (top.length === 1 || cnt[top[0]] > cnt[top[1]])) out.push("ชุด" + SUIT_TEXT[top[0]][0] + "ออกมากที่สุด (" + cnt[top[0]] + " ใบ) " + SUIT_TEXT[top[0]][1]);
-    if (rev === 0) out.push("ไม่มีไพ่กลับหัวเลย พลังของเรื่องนี้ไหลลื่น เป็นจังหวะที่ดีในการลงมือ");
+    var heavy = picks.some(function (p) { return cardTone(p) === "heavy"; });
+    if (rev === 0 && heavy) out.push("ไม่มีไพ่กลับหัวเลย เรื่องนี้แสดงตัวค่อนข้างตรงไปตรงมา แต่มีไพ่ที่พูดถึงเรื่องหนักอยู่ด้วย จึงควรดูแลส่วนนั้นก่อนแล้วค่อยขยับ");
+    else if (rev === 0) out.push("ไม่มีไพ่กลับหัวเลย พลังของเรื่องนี้ไหลลื่น เป็นจังหวะที่ดีในการลงมือ");
     else if (rev >= Math.ceil(n / 2)) out.push("ไพ่กลับหัว " + rev + " ใบ พลังหลายส่วนยังติดขัดหรือหันเข้าหาตัวเอง ควรทบทวนและแก้ที่ใจก่อนขยับ");
     var ranks = {};
     picks.forEach(function (p) { if (p.card.arcana === "minor") ranks[p.card.num] = (ranks[p.card.num] || 0) + 1; });
     Object.keys(ranks).forEach(function (k) { if (ranks[k] >= 2) out.push(RANK_TEXT[k]); });
     var last = picks[n - 1], lastPos = state.spread.positions[n - 1];
-    out.push("ไพ่ใบสุดท้ายในตำแหน่ง" + lastPos.label + "คือ " + last.card.name_th + (last.rev
-      ? " แบบกลับหัว เป็นสัญญาณให้ระวังและปรับแก้ตามคำแนะนำ เพื่อให้ผลลัพธ์ออกมาดีขึ้น"
-      : " แบบตั้ง แนวโน้มโดยรวมเป็นไปในทางที่ดี ถ้าคุณเดินตามสิ่งที่ไพ่ชี้ทาง"));
+    out.push("ไพ่ใบสุดท้ายในตำแหน่ง" + lastPos.label + "คือ " + last.card.name_th + (last.rev ? " แบบกลับหัว " : " แบบตั้ง ") +
+      (lastPos.type === "advice" ? LAST_ADVICE_TEXT : LAST_TEXT)[cardTone(last)]);
     var box = el("section", "summary");
     box.appendChild(el("h3", null, "บทสรุปภาพรวม"));
     out.forEach(function (t) { box.appendChild(el("p", null, t)); });
